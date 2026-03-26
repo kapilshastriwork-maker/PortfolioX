@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MF Portfolio X-Ray</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="10" fill="#00D26A"/>
+                    <path d="M12 28V12h6l6 10 6-10h6v16h-5v-10l-5 8h-4l-5-8v10h-5z" fill="white"/>
+                </svg>
+            </div>
+            <h1>MF Portfolio X-Ray</h1>
+            <p class="subtitle">Upload your CAMS statement for instant portfolio analysis</p>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-content">
+                        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M40 30v6a4 4 0 01-4 4H12a4 4 0 01-4-4v-6" stroke="#00D26A" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M24 8v20M14 18l10-10 10 10" stroke="#00D26A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <p class="dropzone-text">Drag & drop your PDF here</p>
+                        <p class="dropzone-subtext">or click to browse</p>
+                    </div>
+                    <input type="file" id="fileInput" accept=".pdf" hidden>
+                </div>
+
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11 0H5a3 3 0 00-3 3v14a3 3 0 003 3h10a3 3 0 003-3V6l-6-6z" fill="#00D26A"/>
+                        <path d="M11 0v6h6" fill="#00D26A"/>
+                    </svg>
+                    <span id="fileName"></span>
+                </div>
+
+                <button class="analyze-btn" id="analyzeBtn" disabled>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2"/>
+                        <path d="M10 6v4l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Analyse My Portfolio
+                </button>
+
+                <div class="status-area" id="statusArea">
+                    <div class="spinner" id="spinner" style="display: none;"></div>
+                    <p id="statusText"></p>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="dashboard" id="dashboard" style="display: none;">
+                    <!-- Section 1: Investor Header -->
+                    <div class="investor-header">
+                        <div class="investor-info">
+                            <h2 id="investorName">Investor Name</h2>
+                            <p class="investor-meta">PAN: <span id="investorPan">XXXXX1234</span> | <span id="analysisDate">Analysis Date</span></p>
+                        </div>
+                        <div class="health-score-container">
+                            <div class="health-gauge" id="healthGauge">
+                                <span class="health-score-value" id="healthScoreValue">0</span>
+                            </div>
+                            <span class="health-label" id="healthLabel">Health</span>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Portfolio Summary Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Total Invested</span>
+                            <span class="stat-value" id="totalInvested">₹0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Current Value</span>
+                            <span class="stat-value" id="currentValue">₹0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Overall Return</span>
+                            <span class="stat-value" id="overallReturn">0%</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Total Funds</span>
+                            <span class="stat-value" id="totalFunds">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: AI Summary Box -->
+                    <div class="ai-summary-section">
+                        <div class="ai-summary-box">
+                            <div class="ai-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="12" r="10" stroke="#00D26A" stroke-width="2"/>
+                                    <circle cx="12" cy="8" r="2" fill="#00D26A"/>
+                                    <circle cx="8" cy="14" r="1.5" fill="#00D26A"/>
+                                    <circle cx="16" cy="14" r="1.5" fill="#00D26A"/>
+                                </svg>
+                            </div>
+                            <p id="aiSummary">AI Summary will appear here</p>
+                        </div>
+                        <div class="ai-tip-box">
+                            <div class="tip-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M9 21h6M12 17v4M12 3a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 01-1 1H9a1 1 0 01-1-1v-1.26C6.19 14.47 5 12.38 5 10a7 7 0 017-7z" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <p id="aiRecommendation">Top recommendation will appear here</p>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Fund-wise Performance Table -->
+                    <div class="funds-table-section">
+                        <h3>Fund Performance</h3>
+                        <div class="table-wrapper">
+                            <table class="funds-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fund Name</th>
+                                        <th>Invested</th>
+                                        <th>Current Value</th>
+                                        <th>Return %</th>
+                                        <th>XIRR %</th>
+                                        <th>Live NAV</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fundsTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section 5: Charts -->
+                    <div class="charts-section">
+                        <div class="chart-container">
+                            <h3>Portfolio Allocation</h3>
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>XIRR Comparison</h3>
+                            <canvas id="xirrChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Section 6: AI Recommendations -->
+                    <div class="recommendations-section">
+                        <div class="suggestions-box">
+                            <h3>Rebalancing Suggestions</h3>
+                            <ul id="rebalancingSuggestions">
+                            </ul>
+                        </div>
+                        <div class="warning-box" id="warningBox" style="display: none;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 9v4m0 4h.01M12 2l9 18H3L12 2z" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <p id="overlapWarning"></p>
+                        </div>
+                    </div>
+
+                    <!-- Download Button -->
+                    <button class="download-btn" id="downloadBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Download Report
+                    </button>
+                </div>
+
+                <div class="results-placeholder" id="resultsPlaceholder">
+                    <p>Analysis will appear here</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
